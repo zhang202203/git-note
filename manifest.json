@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Gitee 记事本",
-  "version": "1.0.0",
-  "description": "随手记文字与图片，直接提交到你的 Gitee 仓库（Markdown + assets）。",
+  "name": "Git 记事本",
+  "version": "1.0.1",
+  "description": "个人 Markdown 记事本：笔记以 .md 文件提交到你的 Git 仓库，可同步到 Gitee 等远端。",
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Gitee 记事本",
+    "default_title": "Git 记事本",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
