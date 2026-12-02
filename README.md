@@ -136,12 +136,22 @@ gitee-notepad/
 ├── lib/render.js      Markdown → HTML（阅读视图）
 ├── lib/gitee.js       Gitee OpenAPI v5 封装（读/写/删/列目录）
 ├── lib/icons.js       图标表（Material Symbols Light，内联 SVG）
-├── icons/             扩展图标
+├── icons/             扩展图标（icons/svg/ 为 Material Symbols 原始 SVG）
 └── docs/              README 截图
 ```
 
 接口主要是 Gitee 的 `contents` 系列：`GET` 取文件或目录、`POST` 新建、`PUT` 更新（带 `sha`）、`DELETE` 删除。
 
+## 声明
+
+- 本项目是**第三方开源工具**，与 Gitee（开源中国）官方没有任何隶属、合作或背书关系
+- 名称中的 “Gitee” 仅用于说明数据的存储去向，项目未使用 Gitee 的 Logo 或其他商标素材
+- 不收集任何用户数据，无统计上报；令牌仅保存在使用者本机浏览器
+
+## 致谢
+
+界面图标使用 [Material Symbols Light](https://github.com/google/material-design-icons)（Google，Apache-2.0），经 Iconify 获取后内联到 `lib/icons.js`，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
 ## License
 
-[MIT](LICENSE)
+本项目代码以 [MIT](LICENSE) 发布。第三方资源遵循各自许可：图标为 Apache-2.0，全文见 [icons/LICENSE](icons/LICENSE)。
