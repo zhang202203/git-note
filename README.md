@@ -9,11 +9,11 @@
 - 没有会员、没有同步费，仓库有多大就能放多少
 - 文件是标准 Markdown，随时可以用别的工具打开
 
-![编辑界面](docs/screenshot-editor.png)
+<img src="docs/screenshot-editor.png" width="420" alt="编辑界面">
 
 | 笔记目录 | 弹窗内阅读 |
 | --- | --- |
-| ![目录](docs/screenshot-list.png) | ![阅读](docs/screenshot-reader.png) |
+| <img src="docs/screenshot-list.png" width="300" alt="笔记目录"> | <img src="docs/screenshot-reader.png" width="300" alt="弹窗内阅读"> |
 
 ## 特性
 
