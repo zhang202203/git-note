@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>Gitee 记事本</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot" id="dot" data-state="idle" title="未同步"></span>
+      <span>记事本</span>
+    </div>
+    <div class="actions">
+      <button class="ghost icon" id="btnList" data-icon="list" title="笔记目录"></button>
+      <button class="ghost icon" id="btnSettings" data-icon="settings" title="设置仓库"></button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" hidden>
+    还没配置仓库，<a href="#" id="bannerLink">去设置</a>
+  </div>
+
+  <main>
+    <input id="title" placeholder="无标题笔记" autocomplete="off" />
+    <div id="editor" contenteditable="true" data-placeholder="写点什么…"></div>
+  </main>
+
+  <footer>
+    <div class="tools">
+      <button data-cmd="bold" data-icon="bold" title="加粗"></button>
+      <button data-cmd="italic" data-icon="italic" title="斜体"></button>
+      <button data-cmd="underline" data-icon="underline" title="下划线"></button>
+      <button data-cmd="strikeThrough" data-icon="strike" title="删除线"></button>
+      <span class="sep"></span>
+      <button data-cmd="insertUnorderedList" data-icon="ul" title="无序列表"></button>
+      <button data-cmd="insertOrderedList" data-icon="ol" title="有序列表"></button>
+      <button id="btnQuote" data-icon="quote" title="引用"></button>
+      <button id="btnHr" data-icon="hr" title="分割线"></button>
+      <span class="sep"></span>
+      <button id="btnImage" data-icon="image" title="插入图片（也可直接粘贴截图）"></button>
+      <button id="btnLink" data-icon="link" title="插入当前网页链接"></button>
+    </div>
+    <div class="meta">
+      <span id="status">未配置</span>
+      <span id="count">0 字</span>
+    </div>
+  </footer>
+
+  <div class="drawer" id="drawer" hidden>
+    <div class="drawer-head">
+      <span id="drawerTitle">笔记目录</span>
+      <div class="drawer-tools">
+        <button class="ghost icon" id="btnNewNote" data-icon="add" title="新建笔记"></button>
+        <button class="ghost icon" id="btnReload" data-icon="refresh" title="刷新"></button>
+        <button class="ghost icon" id="btnCloseDrawer" data-icon="close" title="关闭"></button>
+      </div>
+    </div>
+    <ul class="note-list" id="noteList"></ul>
+    <div class="drawer-foot">点击条目查看 · 右侧可删除</div>
+  </div>
+
+  <div class="reader" id="reader" hidden>
+    <div class="reader-head">
+      <button class="ghost icon" id="btnBack" data-icon="back" title="返回目录"></button>
+      <div class="reader-tools">
+        <button class="ghost icon" id="btnOpenGitee" data-icon="external" title="在 Gitee 打开"></button>
+        <button class="ghost danger" id="btnDelNote">删除</button>
+      </div>
+    </div>
+    <div class="reader-scroll">
+      <div class="reader-title" id="readerTitle"></div>
+      <div class="reader-meta" id="readerMeta"></div>
+      <div class="reader-body" id="readerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <input type="file" id="file" accept="image/*" hidden />
+
+  <script src="lib/store.js"></script>
+  <script src="lib/icons.js"></script>
+  <script src="lib/md.js"></script>
+  <script src="lib/render.js"></script>
+  <script src="lib/gitee.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

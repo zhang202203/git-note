@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Gitee 记事本",
+  "version": "1.0.0",
+  "description": "随手记文字与图片，直接提交到你的 Gitee 仓库（Markdown + assets）。",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Gitee 记事本",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "options.html",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://gitee.com/*"]
+}
