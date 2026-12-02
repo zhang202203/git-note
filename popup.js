@@ -43,6 +43,7 @@ async function init() {
   bindEvents();
   renderStatus();
   updateCount();
+  toggleDrawer(true); // 默认进笔记目录
 
   // 上次没同步完的内容，打开就补一刀
   if (configured() && needsSync()) {
@@ -122,7 +123,7 @@ function bindEvents() {
     else if (currentPath) openInGitee(currentPath);
   });
 
-  $('#btnList').addEventListener('click', () => toggleDrawer());
+  $('#btnList').addEventListener('click', () => toggleDrawer(true));
   $('#btnBack').addEventListener('click', closeReader);
   $('#btnOpenGitee').addEventListener('click', () => {
     if (readerPath) openInGitee(readerPath);
