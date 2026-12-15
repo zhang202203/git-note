@@ -11,6 +11,7 @@ let syncing = false;
 let currentPath = '';
 let lastSyncedMd = '';
 let sessionCreated = '';
+let sessionSource = '';
 let lastCommitAt = 0;
 let syncState = 'idle';
 
@@ -125,6 +126,7 @@ function bindEvents() {
 
   $('#btnList').addEventListener('click', () => toggleDrawer(true));
   $('#btnBack').addEventListener('click', closeReader);
+  $('#btnEditNote').addEventListener('click', editCurrentNote);
   $('#btnOpenGitee').addEventListener('click', () => {
     if (readerPath) openInGitee(readerPath);
   });
@@ -466,10 +468,12 @@ function armConfirm(btn, action) {
 /* ---------- 阅读视图 ---------- */
 
 let readerPath = '';
+let readerMd = '';
 
 async function openReader(file) {
   const { time, title } = parseNoteName(file.name);
   readerPath = file.path;
+  readerMd = '';
   $('#readerTitle').textContent = title;
   $('#readerMeta').textContent = time ? `${time} · ${file.path}` : file.path;
   $('#readerBody').innerHTML = '<div class="img-fallback">读取中…</div>';
@@ -482,12 +486,13 @@ async function openReader(file) {
 
   try {
     const md = await Gitee.read(cfg, file.path);
+    readerMd = md;
     const body = $('#readerBody');
     body.innerHTML = mdToHtml(md);
     // 正文首个 H1 与标题重复，去掉
     const first = body.firstElementChild;
     if (first && first.tagName === 'H1' && first.textContent.trim() === title) first.remove();
-    renderImages(file.path);
+    renderImages(file.path, body);
   } catch (e) {
     $('#readerBody').textContent = '读取失败：' + e.message;
   }
@@ -496,27 +501,86 @@ async function openReader(file) {
 function closeReader() {
   $('#reader').hidden = true;
   readerPath = '';
+  readerMd = '';
+}
+
+/** 把已保存笔记回填编辑器，后续改动同步到同一文件 */
+async function editCurrentNote() {
+  if (!readerPath) return;
+  let md = readerMd;
+  if (!md) {
+    try {
+      md = await Gitee.read(cfg, readerPath);
+    } catch (e) {
+      toast('读取失败：' + e.message, 'error');
+      return;
+    }
+  }
+
+  const path = readerPath;
+  closeReader();
+
+  // 解析 frontmatter：拿原 title / created / source，避免时间戳或来源重算导致内容「永远在变」
+  let created = '';
+  let fmTitle = '';
+  let fmSource = '';
+  const fm = String(md).match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
+  if (fm) {
+    const createdM = fm[1].match(/^created:\s*(.+)$/m);
+    if (createdM) created = createdM[1].trim();
+    const titleM = fm[1].match(/^title:\s*(.+)$/m);
+    if (titleM) fmTitle = titleM[1].trim();
+    const sourceM = fm[1].match(/^source:\s*(.+)$/m);
+    if (sourceM) fmSource = sourceM[1].trim();
+  }
+
+  const bodyHtml = mdToHtml(md);
+  const holder = document.createElement('div');
+  holder.innerHTML = bodyHtml;
+  // 去掉与标题重复的首个 H1
+  const first = holder.firstElementChild;
+  if (first && first.tagName === 'H1' && (!fmTitle || first.textContent.trim() === fmTitle)) {
+    first.remove();
+  }
+  renderImages(path, holder);
+
+  editor.innerHTML = holder.innerHTML;
+  titleEl.value = fmTitle || parseNoteName(path.split('/').pop()).title || '';
+  updateCount();
+
+  // 复用原 created / source 时间戳 + 固定当前路径，后续自动同步会 PUT 更新同一文件
+  sessionCreated = created;
+  sessionSource = fmSource;
+  currentPath = path;
+  lastSyncedMd = md;
+  lastCommitAt = 0;
+  await Store.set({
+    session: { path, md, created: sessionCreated, committedAt: 0 }
+  });
+
+  toggleDrawer(false);
+  setState(configured() ? 'synced' : 'idle');
+  titleEl.focus();
 }
 
 /** 正文里的相对图片 → Gitee raw 地址（浏览器带着登录态，私有库也能显示） */
-function renderImages(notePath) {
+function renderImages(notePath, container) {
   const branch = cfg.branch || 'master';
-  $('#readerBody')
-    .querySelectorAll('img[data-src]')
-    .forEach((img) => {
-      const rel = img.getAttribute('data-src');
-      const path = resolveRepoPath(notePath, rel);
-      if (!path) {
-        img.replaceWith(imgFallback(rel));
-        return;
-      }
-      img.onerror = () => img.replaceWith(imgFallback(path));
-      img.removeAttribute('data-src');
-      img.src = `https://gitee.com/${cfg.owner}/${cfg.repo}/raw/${branch}/${path
-        .split('/')
-        .map(encodeURIComponent)
-        .join('/')}`;
-    });
+  const root = container || $('#readerBody');
+  root.querySelectorAll('img[data-src]').forEach((img) => {
+    const rel = img.getAttribute('data-src');
+    const path = resolveRepoPath(notePath, rel);
+    if (!path) {
+      img.replaceWith(imgFallback(rel));
+      return;
+    }
+    img.onerror = () => img.replaceWith(imgFallback(path));
+    img.removeAttribute('data-src');
+    img.src = `https://gitee.com/${cfg.owner}/${cfg.repo}/raw/${branch}/${path
+      .split('/')
+      .map(encodeURIComponent)
+      .join('/')}`;
+  });
 }
 
 function imgFallback(path) {
@@ -546,7 +610,7 @@ function escapeHtml(s) {
 function currentMd() {
   return htmlToMarkdown(editor, {
     title: titleEl.value.trim(),
-    source: pageUrl,
+    source: sessionSource || pageUrl,
     created: sessionCreated || mdStamp()
   });
 }
@@ -637,6 +701,7 @@ async function resetCurrent() {
   currentPath = '';
   lastSyncedMd = '';
   sessionCreated = '';
+  sessionSource = '';
   lastCommitAt = 0;
   await Store.remove(['session', 'draft']);
   editor.innerHTML = '';
